@@ -1,7 +1,9 @@
 import { createToolServiceApp } from './app.js';
 import { readConfig } from './config.js';
-import { exampleTextStats } from './example.js';
 import { manifest } from './manifest.js';
+import {
+    changeMemberRole, inviteOrganizationMember, listOrganizationMembers, removeOrganizationMember, resendMemberInvitation,
+} from './organizations.js';
 import { readBuildCommit } from './provenance.js';
 import { nextRegistrationDelay, registrationOptions, ToolServiceRegistration } from './registration.js';
 
@@ -13,7 +15,13 @@ const server = createToolServiceApp({
     buildCommit,
     manifest,
     registration: registration.current,
-    tools: { example_text_stats: exampleTextStats },
+    tools: {
+        list_organization_members: listOrganizationMembers,
+        invite_organization_member: inviteOrganizationMember,
+        resend_member_invitation: resendMemberInvitation,
+        change_member_role: changeMemberRole,
+        remove_organization_member: removeOrganizationMember,
+    },
 });
 
 async function register(): Promise<void> {

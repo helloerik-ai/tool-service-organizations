@@ -8,8 +8,8 @@ export const credential = 'a'.repeat(32);
 export function invocationHeaders(overrides: Record<string, string> = {}): Record<string, string> {
     return {
         Authorization: `Bearer ${credential}`,
-        [TOOL_SERVICE_HEADERS.service]: 'tool-service-name',
-        [TOOL_SERVICE_HEADERS.tool]: 'example_text_stats',
+        [TOOL_SERVICE_HEADERS.service]: 'organization-tools',
+        [TOOL_SERVICE_HEADERS.tool]: 'list_organization_members',
         [TOOL_SERVICE_HEADERS.invocation]: 'invocation-1',
         [TOOL_SERVICE_HEADERS.deadline]: new Date(Date.now() + 30_000).toISOString(),
         'Content-Type': 'application/json',
@@ -17,12 +17,12 @@ export function invocationHeaders(overrides: Record<string, string> = {}): Recor
     };
 }
 
-export function claimResponse(api: ToolServiceApiGrant[] = [], init?: RequestInit): Response {
+export function claimResponse(api: ToolServiceApiGrant[] = [], init?: RequestInit, toolName = 'list_organization_members'): Response {
     const observed = new Headers(init?.headers);
     return Response.json({
         invocation: {
-            serviceId: 'tool-service-name',
-            toolName: 'example_text_stats',
+            serviceId: 'organization-tools',
+            toolName,
             invocationId: 'invocation-1',
             actorId: 'actor-1',
             organizationId: 'organization-1',
@@ -46,7 +46,7 @@ export async function streamedRequest(origin: string, chunks: Buffer[], headers:
     text: string;
 }> {
     return new Promise((resolve, reject) => {
-        const request = httpRequest(`${origin}/erik/tool-service/tools/example_text_stats`, {
+        const request = httpRequest(`${origin}/erik/tool-service/tools/list_organization_members`, {
             method: 'POST',
             headers: { ...headers, 'Transfer-Encoding': 'chunked' },
         }, response => {
@@ -66,7 +66,7 @@ export async function stalledRequest(origin: string, headers: Record<string, str
 }> {
     return new Promise((resolve, reject) => {
         let settled = false;
-        const request = httpRequest(`${origin}/erik/tool-service/tools/example_text_stats`, {
+        const request = httpRequest(`${origin}/erik/tool-service/tools/list_organization_members`, {
             method: 'POST',
             headers: { ...headers, 'Transfer-Encoding': 'chunked' },
         }, response => {
