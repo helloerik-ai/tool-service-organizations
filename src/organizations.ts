@@ -140,9 +140,7 @@ export const removeOrganizationMember: ToolHandler = async (argumentsValue, cont
         }
     } catch (error) {
         if (!(error instanceof DelegatedErikApiError) || error.outcome !== 'unknown') throw error;
-        if ((await members(context)).some(item => item.id === id)) {
-            throw new ToolExecutionError('outcome_unknown', 'The Erik API operation may have completed.', 'unknown', 502);
-        }
+        throw new ToolExecutionError('outcome_unknown', 'The Erik API operation may have completed.', 'unknown', 502);
     }
     return { removed: true, memberId: id };
 };

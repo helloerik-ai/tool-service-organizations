@@ -67,10 +67,7 @@ test('manifest exposes exactly five current-organization tools and no caller-sel
             { method: 'GET', path: '/api/members' },
             { method: 'PATCH', path: '/api/members/{memberId}' },
         ],
-        remove_organization_member: [
-            { method: 'DELETE', path: '/api/members/{memberId}' },
-            { method: 'GET', path: '/api/members' },
-        ],
+        remove_organization_member: [{ method: 'DELETE', path: '/api/members/{memberId}' }],
     });
     for (const item of manifest.tools) {
         const properties = item.inputSchema.properties as Record<string, unknown>;
@@ -157,7 +154,7 @@ test('ordinary-member, unknown-row, and cross-organization refusals expose no pr
     }
 });
 
-test('uncertain role and removal outcomes succeed only when a safe member list proves completion', async () => {
+test('uncertain role outcomes require safe proof and uncertain removal remains unknown', async () => {
     const rolePaths: string[] = [];
     const roleFetcher = fetcherFor('change_member_role', url => {
         rolePaths.push(url.pathname);
@@ -169,26 +166,18 @@ test('uncertain role and removal outcomes succeed only when a safe member list p
     });
     assert.deepEqual(rolePaths, [`/api/members/${MEMBER_ID}`, '/api/members']);
 
-    const removePaths: string[] = [];
-    const removeFetcher = fetcherFor('remove_organization_member', url => {
-        removePaths.push(url.pathname);
-        if (url.pathname !== '/api/members') throw new Error('response lost after dispatch');
-        return Response.json([]);
+    let removeCalls = 0;
+    const removeFetcher = fetcherFor('remove_organization_member', () => {
+        removeCalls += 1;
+        throw new Error('response lost after dispatch');
     });
     await withServer(app(removeFetcher), async origin => {
-        assert.equal((await invoke(origin, 'remove_organization_member', { memberId: MEMBER_ID })).status, 200);
-    });
-    assert.deepEqual(removePaths, [`/api/members/${MEMBER_ID}`, '/api/members']);
-
-    const unproved = fetcherFor('remove_organization_member', url => {
-        if (url.pathname !== '/api/members') throw new Error('response lost after dispatch');
-        return Response.json([member()]);
-    });
-    await withServer(app(unproved), async origin => {
         const response = await invoke(origin, 'remove_organization_member', { memberId: MEMBER_ID });
         assert.equal(response.status, 502);
         assert.match(await response.text(), /outcome_unknown/);
     });
+    assert.equal(removeCalls, 1);
+
 });
 
 test('invalid API projections never leak account or invitation control fields', async () => {

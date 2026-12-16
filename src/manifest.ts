@@ -96,7 +96,6 @@ export const manifest = parseToolServiceManifest({
             },
             api: [
                 { method: 'DELETE', path: '/api/members/{memberId}' },
-                { method: 'GET', path: '/api/members' },
             ],
         },
     ],
